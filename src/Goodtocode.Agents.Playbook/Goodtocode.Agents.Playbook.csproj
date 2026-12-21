@@ -31,7 +31,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Goodtocode.Agents.Governance" Version="3.0.24" />
+		<PackageReference Include="Goodtocode.Agents.Governance" Version="3.0.26" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
 	</ItemGroup>
 
