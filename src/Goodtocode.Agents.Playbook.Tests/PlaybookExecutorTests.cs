@@ -13,7 +13,7 @@ public sealed class PlaybookExecutorTests
     public async Task ExecuteAsync_passes_governed_turns_to_recorder_per_step()
     {
         var ledger = new GovernedTurnLedger();
-        var definition = new LedgerPlaybook(["collect", "evaluate", "record"], ledger);
+        var definition = new LedgerPlaybook(ledger);
         var recorder = new RecordingActivityRecorder();
         var executor = new PlaybookExecutor<string, string, string, string>(new DefaultRepeatPolicy(), ledger);
 
@@ -30,7 +30,7 @@ public sealed class PlaybookExecutorTests
     public void PlaybookInstruction_defaults_to_null_and_is_typed_when_declared()
     {
         Assert.IsNull(((IPlaybookSteps<string, string, string, string>)new TestPlaybook([])).Instruction);
-        Assert.AreEqual(InstructionScope.Playbook, new LedgerPlaybook([], new GovernedTurnLedger()).Instruction!.Scope);
+        Assert.AreEqual(InstructionScope.Playbook, new LedgerPlaybook(new GovernedTurnLedger()).Instruction!.Scope);
     }
 
     [TestMethod]
@@ -231,7 +231,7 @@ public sealed class PlaybookExecutorTests
         public IRecordStep<string, string> Record => new RecordStep(calls);
     }
 
-    private sealed class LedgerPlaybook(List<string> calls, GovernedTurnLedger ledger) : IPlaybookSteps<string, string, string, string>
+    private sealed class LedgerPlaybook(GovernedTurnLedger ledger) : IPlaybookSteps<string, string, string, string>
     {
         public string PlaybookKey => "ledger-playbook";
         public string Version => "1.0";

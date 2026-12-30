@@ -44,7 +44,9 @@ public sealed class PlaybookExecutionRequestTests
         var recorder = new CountingRecorder();
         var request = new PlaybookExecutionRequest<string, string>
         {
-            Repeat = RepeatRequest.Create(RepeatMode.Recall, "run-1"), SeedEvidence = "e", SeedFinding = "f"
+            Repeat = RepeatRequest.Create(RepeatMode.Recall, "run-1"),
+            SeedEvidence = "e",
+            SeedFinding = "f"
         };
 
         var result = await new PlaybookExecutor<string, string, string, string>()
@@ -78,6 +80,7 @@ public sealed class PlaybookExecutionRequestTests
 
         Assert.AreSequenceEqual(["collect", "evaluate", "record"], calls);
     }
+
     [TestMethod]
     public async Task CustomPolicyDrivesTheActions()
     {
@@ -85,7 +88,9 @@ public sealed class PlaybookExecutionRequestTests
         var policy = new DefaultRepeatPolicy(new RepeatabilityOptions { RecallRecords = true });
         var request = new PlaybookExecutionRequest<string, string>
         {
-            Repeat = RepeatRequest.Create(RepeatMode.Recall, "run-1"), SeedEvidence = "e", SeedFinding = "f"
+            Repeat = RepeatRequest.Create(RepeatMode.Recall, "run-1"),
+            SeedEvidence = "e",
+            SeedFinding = "f"
         };
 
         var result = await new PlaybookExecutor<string, string, string, string>(policy)
@@ -94,6 +99,7 @@ public sealed class PlaybookExecutionRequestTests
         Assert.AreSequenceEqual(["record"], calls);
         Assert.AreEqual(ActionType.Record, result.ActionsExecuted);
     }
+
     [TestMethod]
     public async Task CheckpointsAreSavedPerExecutedActionUnderRunId()
     {
