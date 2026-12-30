@@ -1,4 +1,25 @@
-# Goodtocode.Agents.Playbook
+﻿# Goodtocode.Agents.Playbook
+
+## .NET support policy
+
+- `.NET 11` is the primary/current development and validation target.
+- Libraries publish compatibility assets for the current .NET release plus the two previous LTS releases supported by this policy. Today that is `net11.0`, `net10.0`, and `net8.0`.
+- When the current .NET release is LTS, publish only the current LTS and the previous LTS.
+- When support rolls forward, retire the oldest TFM in the next major package release after consumer-impact review and CI consumer validation.
+- `net8.0` is retained as legacy LTS compatibility; it is no longer Microsoft-serviced, so new applications must not deploy on .NET 8.
+- Package dependency groups are aligned to each TFM's Microsoft major version. Net10/Net8 consumers are never required to absorb .NET 11 dependencies merely because the package author develops with the current SDK.
+
+## Framework policy
+
+The package is built with **.NET 11 as the primary/current target**, plus the two previous LTS targets:
+
+| Target | Role |
+| --- | --- |
+| `net11.0` | Primary/current STS target |
+| `net10.0` | Previous LTS compatibility target |
+| `net8.0` | Older LTS compatibility target; Microsoft no longer services .NET 8, so new deployments should not use it |
+
+When the current .NET release is LTS, the package will support the current LTS plus the previous LTS. NuGet selects the matching asset, so net8/net10 consumers are not required to move to .NET 11.
 
 Strongly typed Collect, Evaluate, and Record (CER) playbook contracts with a deterministic execution engine.
 
@@ -426,6 +447,7 @@ The caller's message list is never modified, so the persisted chat bubble sequen
 
 ## Compatibility
 
+The core and prompting NuGet packages ship `net8.0`, `net10.0`, and `net11.0` assets. The repository pins the current .NET 11 SDK for builds while compiling and testing every supported target framework. New development must preserve the published public API unless a maintainer explicitly approves a major-version change.
 
 The core package is independent of:
 
@@ -443,14 +465,17 @@ depends on `Microsoft.Extensions.AI` because that is its entire purpose (univers
 tools). It is a separate NuGet package so a host that wants only the deterministic core never pulls
 in a model-client dependency it does not use.
 
+Only the latest published line receives fixes on a best-effort basis. Dependency major updates are evaluated independently for each TFM so older .NET consumers are not forced onto a newer Microsoft/System dependency line. See [SECURITY.md](SECURITY.md) and [SUPPORT.md](SUPPORT.md).
+
 ## Development
 
 ```powershell
 dotnet build Goodtocode.Agents.Playbook.slnx
 dotnet test Goodtocode.Agents.Playbook.slnx
+dotnet format Goodtocode.Agents.Playbook.slnx --no-restore --verify-no-changes
 ```
 
-The repository contains the library in `src/Goodtocode.Agents.Playbook` and focused tests in `src/Goodtocode.Agents.Playbook.Tests`.
+The repository contains the core and prompting libraries under `src/` with corresponding multi-target test projects. CI additionally generates and fails on missing coverage output, audits dependencies, validates package metadata and symbol assets, and restores/builds a real consumer for every shipped TFM. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
