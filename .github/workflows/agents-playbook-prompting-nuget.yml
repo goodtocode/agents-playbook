@@ -185,13 +185,17 @@ jobs:
 
       - name: Pack NuGet and symbol packages without warnings
         run: |
+          dotnet pack ./src/Goodtocode.Agents.Playbook/Goodtocode.Agents.Playbook.csproj --configuration ${{ env.CONFIGURATION }} --no-build --no-restore --output nupkg_validation --version ${{ steps.get_version.outputs.SEMANTIC_VERSION }} -warnaserror -p:EnablePackageValidation=true
           dotnet pack ${{ env.PROJECT }} --configuration ${{ env.CONFIGURATION }} --no-build --no-restore --output nupkg_output --version ${{ steps.get_version.outputs.SEMANTIC_VERSION }} -warnaserror -p:EnablePackageValidation=true
         shell: pwsh
 
       - name: Validate NuGet package compatibility
         run: |
           $package = Get-ChildItem nupkg_output/*.nupkg | Select-Object -First 1
-          & ${{ env.SCRIPTS_PATH }}/ci/Test-NuGetPackage.ps1 -PackagePath $package.FullName
+          $corePackage = Get-ChildItem nupkg_validation/*.nupkg | Select-Object -First 1
+          & ${{ env.SCRIPTS_PATH }}/ci/Test-NuGetPackage.ps1 `
+            -PackagePath $package.FullName `
+            -AdditionalPackagePaths @($corePackage.FullName)
         shell: pwsh
 
       - name: Upload NuGet package artifact

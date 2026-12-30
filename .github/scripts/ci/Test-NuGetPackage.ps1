@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory)]
-    [string]$PackagePath
+    [string]$PackagePath,
+
+    [string[]]$AdditionalPackagePaths = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,6 +15,16 @@ $allowedMajorAhead = @(
 $consumerRoot = Join-Path (Split-Path -Parent (Resolve-Path -LiteralPath $PackagePath)) '.consumer-validation'
 $consumerPackages = Join-Path $consumerRoot '.packages'
 $previousNuGetPackages = $env:NUGET_PACKAGES
+$additionalPackageSources = @(
+    $AdditionalPackagePaths |
+        ForEach-Object {
+            if (-not (Test-Path -LiteralPath $_ -PathType Leaf)) {
+                throw "Additional NuGet package was not found: $_"
+            }
+            Split-Path -Parent (Resolve-Path -LiteralPath $_).Path
+        } |
+        Select-Object -Unique
+)
 
 function Assert-ArchiveEntry {
     param(
@@ -180,11 +192,18 @@ Console.WriteLine(assembly.FullName);
 "@ | Set-Content -LiteralPath (Join-Path $projectDirectory 'Program.cs') -Encoding utf8
 
         $restoreConfig = Join-Path $projectDirectory 'NuGet.Config'
+        $localSources = @(
+            '<add key="package-under-test" value="' + (Split-Path -Parent $resolvedPackage) + '" />'
+            $additionalPackageSources | ForEach-Object -Begin { $index = 0 } -Process {
+                $index++
+                '<add key="additional-package-' + $index + '" value="' + $_ + '" />'
+            }
+        )
         @"
 <configuration>
   <packageSources>
     <clear />
-    <add key="package-under-test" value="$(Split-Path -Parent $resolvedPackage)" />
+    $($localSources -join "`n    ")
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
 </configuration>
